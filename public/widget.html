@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eligibility Checker Widget</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            line-height: 1.6;
+            color: #1a1a1a;
+            background: transparent;
+            padding: 20px;
+        }
+
+        .widget-container {
+            max-width: 520px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 32px;
+        }
+
+        @media (max-width: 600px) {
+            .widget-container {
+                padding: 24px;
+                border-radius: 12px;
+            }
+        }
+
+        .error-container {
+            background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
+            border: 1px solid #fc8181;
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .error-container h1 {
+            color: #c53030;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.01em;
+        }
+
+        .error-container p {
+            color: #742a2a;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 28px;
+            color: #1a1a1a;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 24px;
+                margin-bottom: 24px;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+            font-size: 15px;
+            letter-spacing: -0.01em;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #ffffff;
+            color: #1a1a1a;
+        }
+
+        input[type="text"]:hover {
+            border-color: #d1d5db;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-color, #00703c);
+            box-shadow: 0 0 0 4px var(--primary-color-alpha, rgba(0, 112, 60, 0.1));
+        }
+
+        input[type="text"]::placeholder {
+            color: #9ca3af;
+        }
+
+        .check-button {
+            width: 100%;
+            padding: 16px 24px;
+            background: linear-gradient(135deg, var(--primary-color, #00703c) 0%, var(--primary-color-dark, #005a30) 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            letter-spacing: -0.01em;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .check-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.15), 0 4px 8px -2px rgba(0, 0, 0, 0.1);
+        }
+
+        .check-button:active:not(:disabled) {
+            transform: translateY(0);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .check-button:focus {
+            outline: none;
+            box-shadow: 0 0 0 4px var(--primary-color-alpha, rgba(0, 112, 60, 0.2));
+        }
+
+        .check-button:disabled {
+            background: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .spinner {
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            width: 18px;
+            height: 18px;
+            animation: spin 0.7s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .result-card {
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 24px;
+            border: 2px solid;
+            animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: currentColor;
+            opacity: 0.3;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-card.success {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border-color: #4ade80;
+            color: #166534;
+        }
+
+        .result-card.failure {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border-color: #fbbf24;
+            color: #92400e;
+        }
+
+        .result-card.error {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            border-color: #f87171;
+            color: #991b1b;
+        }
+
+        .result-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-card h3 .icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 16px;
+        }
+
+        .result-card.success h3 .icon {
+            background: #4ade80;
+            color: white;
+        }
+
+        .result-card.failure h3 .icon {
+            background: #fbbf24;
+            color: white;
+        }
+
+        .result-card.error h3 .icon {
+            background: #f87171;
+            color: white;
+        }
+
+        .result-card p {
+            font-size: 15px;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .matched-areas {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid currentColor;
+            font-size: 14px;
+            font-style: normal;
+            opacity: 0.8;
+            font-weight: 500;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        const SUPABASE_URL = 'https://0ec90b57d6e95fcbda19832f.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJib2x0IiwicmVmIjoiMGVjOTBiNTdkNmU5NWZjYmRhMTk4MzJmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg4ODE1NzQsImV4cCI6MTc1ODg4MTU3NH0.9I8-U0x86Ak8t2DGaIk0HfvTSLsAyzdnz-Nw00mMkKw';
+        const FUNCTION_URL = `${SUPABASE_URL}/functions/v1/website-checker`;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const clientId = urlParams.get('clientId');
+
+        let isLoading = false;
+        let uiConfig = {
+            title: 'Eligibility Checker',
+            primaryColor: '#00703c',
+            successText: 'Congratulations! Your postcode is eligible.',
+            failureText: 'Sorry, this postcode is not eligible.'
+        };
+
+        function titleCase(str) {
+            return str.toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
+        }
+
+        function setPrimaryColor(color) {
+            const root = document.documentElement;
+            root.style.setProperty('--primary-color', color);
+
+            const darkColor = adjustBrightness(color, -15);
+            root.style.setProperty('--primary-color-dark', darkColor);
+
+            const rgb = hexToRgb(color);
+            if (rgb) {
+                root.style.setProperty('--primary-color-alpha', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.1)`);
+            }
+        }
+
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        function adjustBrightness(hex, percent) {
+            const rgb = hexToRgb(hex);
+            if (!rgb) return hex;
+
+            const adjust = (color) => {
+                const adjusted = Math.round(color * (100 + percent) / 100);
+                return Math.max(0, Math.min(255, adjusted));
+            };
+
+            return `rgb(${adjust(rgb.r)}, ${adjust(rgb.g)}, ${adjust(rgb.b)})`;
+        }
+
+        function renderError(message) {
+            document.getElementById('app').innerHTML = `
+                <div class="widget-container">
+                    <div class="error-container">
+                        <h1>Configuration Error</h1>
+                        <p>${message}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderWidget() {
+            document.getElementById('app').innerHTML = `
+                <div class="widget-container">
+                    <h1 id="widget-title">${uiConfig.title}</h1>
+
+                    <form id="eligibility-form">
+                        <div class="form-group">
+                            <label for="postcode-input">UK Postcode</label>
+                            <div class="input-wrapper">
+                                <input
+                                    type="text"
+                                    id="postcode-input"
+                                    maxlength="10"
+                                    inputmode="text"
+                                    autocomplete="postal-code"
+                                    placeholder="e.g. SW1A 1AA"
+                                    required
+                                />
+                            </div>
+                        </div>
+
+                        <button type="submit" class="check-button" id="check-button">
+                            Check Eligibility
+                        </button>
+                    </form>
+
+                    <div id="result-region" role="status" aria-live="polite"></div>
+                </div>
+            `;
+
+            const form = document.getElementById('eligibility-form');
+            const input = document.getElementById('postcode-input');
+            const button = document.getElementById('check-button');
+            const resultRegion = document.getElementById('result-region');
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await checkEligibility();
+            });
+
+            async function checkEligibility() {
+                const postcode = input.value.trim().toUpperCase();
+
+                if (!postcode) {
+                    showResult('error', 'Please enter a postcode.');
+                    return;
+                }
+
+                resultRegion.innerHTML = '';
+
+                isLoading = true;
+                button.disabled = true;
+                button.innerHTML = '<span class="spinner"></span>Checking...';
+
+                try {
+                    const response = await fetch(FUNCTION_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                        },
+                        body: JSON.stringify({
+                            clientId: clientId,
+                            postcode: postcode
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const data = await response.json();
+
+                    if (!data.ok) {
+                        throw new Error(data.error || 'Unknown error');
+                    }
+
+                    if (data.ui) {
+                        if (data.ui.title) {
+                            uiConfig.title = data.ui.title;
+                            document.getElementById('widget-title').textContent = data.ui.title;
+                        }
+                        if (data.ui.primaryColor) {
+                            uiConfig.primaryColor = data.ui.primaryColor;
+                            setPrimaryColor(data.ui.primaryColor);
+                        }
+                        if (data.ui.successText) {
+                            uiConfig.successText = data.ui.successText;
+                        }
+                        if (data.ui.failureText) {
+                            uiConfig.failureText = data.ui.failureText;
+                        }
+                    }
+
+                    if (data.eligible) {
+                        let resultHtml = `
+                            <div class="result-card success">
+                                <h3><span class="icon">✓</span> Eligible</h3>
+                                <p>${uiConfig.successText}</p>
+                        `;
+
+                        if (data.matchedAreas && data.matchedAreas.length > 0) {
+                            const areas = data.matchedAreas.map(area => titleCase(area)).join(', ');
+                            resultHtml += `<div class="matched-areas">Matched area: ${areas}</div>`;
+                        }
+
+                        resultHtml += '</div>';
+                        resultRegion.innerHTML = resultHtml;
+                    } else {
+                        resultRegion.innerHTML = `
+                            <div class="result-card failure">
+                                <h3><span class="icon">✗</span> Not Eligible</h3>
+                                <p>${uiConfig.failureText}</p>
+                            </div>
+                        `;
+                    }
+
+                } catch (error) {
+                    console.error('Eligibility check error:', error);
+                    showResult('error', 'Unable to check postcode. Please try again.');
+                } finally {
+                    isLoading = false;
+                    button.disabled = false;
+                    button.textContent = 'Check Eligibility';
+                }
+            }
+
+            function showResult(type, message) {
+                const className = type === 'error' ? 'error' : type === 'success' ? 'success' : 'failure';
+                const icon = type === 'error' ? '⚠' : type === 'success' ? '✓' : '✗';
+                const title = type === 'error' ? 'Error' : type === 'success' ? 'Eligible' : 'Not Eligible';
+
+                resultRegion.innerHTML = `
+                    <div class="result-card ${className}">
+                        <h3><span class="icon">${icon}</span> ${title}</h3>
+                        <p>${message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        if (!clientId) {
+            renderError('Missing clientId parameter. Please provide a valid clientId in the URL.');
+        } else {
+            setPrimaryColor(uiConfig.primaryColor);
+            renderWidget();
+        }
+    </script>
+</body>
+</html>

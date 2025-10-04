@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /sign-in
+Disallow: /bulk-checker
+Disallow: /dashboard
+Disallow: /pricing
+Disallow: /widget
+Disallow: /widget.html
+
+Sitemap: https://asfpostcodechecker.co.uk/sitemap.xml
